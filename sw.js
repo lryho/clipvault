@@ -1,4 +1,4 @@
-const CACHE='clipvault-v6-vaultsearch';
+const CACHE='clipvault-v6';
 const ASSETS=['./','./index.html','./styles.css','./app.js','./vaultsearch.js','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);

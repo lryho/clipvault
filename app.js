@@ -1,4 +1,16 @@
 const $=s=>document.querySelector(s);
+// Navegação entre Biblioteca, VaultSearch e Configurações.
+document.querySelectorAll('.nav-item[data-page]').forEach(button=>button.addEventListener('click',()=>{
+  const target=button.dataset.page;
+  document.querySelectorAll('main > .page').forEach(page=>{
+    const active=page.id===target;
+    page.hidden=!active;
+    page.classList.toggle('active',active);
+  });
+  document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('selected',item===button));
+  const count=$('#settingsClipCount');
+  if(count)count.textContent=String(clips.length);
+}));
 const grid=$('#grid'), input=$('#fileInput'), dialog=$('#clipDialog');
 const categoriesDialog=$('#categoriesDialog');
 const DEFAULT_CATEGORIES=['Anime','Séries','Filmes','Outro'];
@@ -335,24 +347,3 @@ function remove(id){const tx=dbReq.result.transaction('clips','readwrite');tx.ob
 createLibraryControls();
 refreshCategoryControls();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-
-// Importação de resultados autorizados do VaultSearch para o mesmo IndexedDB da biblioteca.
-window.clipVaultImportRemote = async function(item, apiBase) {
-  if (!item || !item.downloadUrl || !apiBase) throw new Error('Este resultado não possui um download autorizado.');
-  const proxy = `${apiBase}/api/download?url=${encodeURIComponent(item.downloadUrl)}&name=${encodeURIComponent(item.title || 'video')}`;
-  const response = await fetch(proxy);
-  if (!response.ok) {
-    let message = 'Falha ao baixar o vídeo.';
-    try { message = (await response.json()).error || message; } catch {}
-    throw new Error(message);
-  }
-  const blob = await response.blob();
-  if (!blob.size) throw new Error('A fonte retornou um arquivo vazio.');
-  if (blob.size > 250 * 1024 * 1024) throw new Error('Arquivo acima do limite de 250 MB para importação pelo VaultSearch. Baixe diretamente na fonte.');
-  if (!blob.type.startsWith('video/') && !/\.(mp4|webm|ogv|mov|mkv)(\?|$)/i.test(item.downloadUrl)) {
-    throw new Error('A fonte não retornou um formato de vídeo reconhecido.');
-  }
-  const name = (item.title || 'VaultSearch video').replace(/[\\/:*?"<>|]/g, '_').slice(0, 90) + (item.extension ? `.${item.extension}` : '.mp4');
-  const category = Array.isArray(categories) && categories.includes('Outro') ? 'Outro' : (categories?.[0] || 'Sem categoria');
-  persist({ name, category, tags: ['VaultSearch', item.source || 'Fonte externa'], type: blob.type || 'video/mp4', size: blob.size, blob, added: Date.now(), sourceUrl: item.sourceUrl, license: item.license });
-};
