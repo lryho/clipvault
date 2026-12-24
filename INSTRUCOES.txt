@@ -1,28 +1,11 @@
-CLIPVAULT + VAULTSEARCH
+CLIPVAULT + VAULTSEARCH — VERSÃO SEM CLOUDFLARE
 
-FRONTEND (GitHub Pages)
-Envie para a raiz do repositório:
-- index.html
-- app.js
-- styles.css
-- sw.js
-- manifest.webmanifest
-- vaultsearch.js
+1. Faça backup do repositório GitHub.
+2. Envie os arquivos desta pasta para a raiz do repositório, substituindo os arquivos de mesmo nome.
+3. Inclua também vaultsearch.js.
+4. Aguarde o GitHub Pages publicar e atualize o site.
+5. Abra a aba VaultSearch e pesquise um tema.
 
-Envie também a pasta worker/ completa.
+NÃO limpe os dados do navegador e NÃO apague o IndexedDB. O app.js preserva o banco clipvault-demo versão 1 e os vídeos locais.
 
-BACKEND (necessário para a busca real)
-1. Edite worker/wrangler.toml e configure ALLOWED_ORIGIN com a origem do GitHub Pages.
-2. Na pasta worker, execute: npx wrangler login
-3. Na pasta worker, execute: npx wrangler deploy
-4. Copie a URL workers.dev gerada.
-5. Em vaultsearch.js, substitua VAULTSEARCH_API pelo endereço do Worker.
-6. Faça commit e atualize o site.
-7. Teste /api/health no endereço do Worker; deve mostrar ok=true e aiConfigured=true.
-
-IMPORTANTE
-- A IA usa o binding Workers AI configurado no wrangler.toml.
-- Sem publicar o Worker e configurar sua URL, a interface aparece, mas não faz buscas reais.
-- A biblioteca mantém IndexedDB clipvault-demo versão 1. Não apague os dados do site.
-- Downloads são limitados a 250 MB e a fontes/licenças abertas reconhecidas.
-- Configure Rate Limiting no Cloudflare antes de divulgar o Worker.
+Esta versão não usa Cloudflare. A busca é por palavras-chave em APIs públicas; não é uma IA generativa. Baixe pela fonte original e depois use “Adicionar vídeo” na Biblioteca.

@@ -29,18 +29,13 @@
     </section>
 
     <section id="vaultSearchPage" class="page" aria-labelledby="vaultSearchTitle" hidden>
-      <div class="page-heading vaultsearch-heading"><div class="eyebrow">PESQUISA INTELIGENTE</div><h1 id="vaultSearchTitle">Vault<span>Search</span></h1><p>Encontre vídeos em acervos externos e baixe arquivos disponibilizados legalmente.</p></div>
-      <section class="vaultsearch-panel">
-        <form id="vaultSearchForm" class="vaultsearch-form">
-          <label class="sr-only" for="vaultSearchQuery">Tema para pesquisar</label>
-          <input id="vaultSearchQuery" type="search" maxlength="160" placeholder="Ex.: Doki Doki Literature Club" autocomplete="off" required>
-          <button class="primary" id="vaultSearchSubmit" type="submit">Pesquisar</button>
-        </form>
-        <div class="vaultsearch-options"><label>Fonte <select id="vaultSearchSource"><option value="all">Todas as fontes</option><option value="commons">Wikimedia Commons</option><option value="archive">Internet Archive</option></select></label><span>Busca assistida por IA · Fontes públicas</span></div>
-        <p id="vaultSearchStatus" class="vaultsearch-status" role="status" aria-live="polite">Digite um tema para começar. A IA vai expandir a pesquisa e consultar os acervos conectados.</p>
+      <div class="page-heading"><div class="eyebrow">BUSCA EM FONTES PÚBLICAS</div><h1 id="vaultSearchTitle">VaultSearch</h1><p>Pesquise vídeos por assunto em acervos públicos. Os resultados vêm de fontes externas.</p></div>
+      <section class="vault-search-panel">
+        <form id="vaultSearchForm" class="vault-search-form"><input id="vaultSearchInput" type="search" maxlength="100" placeholder="Ex.: Doki Doki, paisagens, futebol…" aria-label="Tema para pesquisar vídeos" required><button class="primary" id="vaultSearchButton" type="submit">Pesquisar</button></form>
+        <div class="vault-search-note">Fontes: Wikimedia Commons e Internet Archive. Confira a licença e as condições na página original antes de reutilizar.</div>
+        <p id="vaultSearchStatus" class="category-message" aria-live="polite">Digite um tema para começar.</p>
+        <div id="vaultSearchResults" class="vault-results" aria-live="polite"></div>
       </section>
-      <section id="vaultSearchResults" class="vaultsearch-results" aria-live="polite"></section>
-      <p class="vaultsearch-footnote">Os resultados pertencem às fontes originais. Downloads só são habilitados quando a fonte informa uma licença aberta compatível. Confira os termos da obra antes de reutilizá-la.</p>
     </section>
 
     <section id="settingsPage" class="page" aria-labelledby="settingsTitle" hidden>
