@@ -5,6 +5,7 @@ Biblioteca pessoal de clipes com interface responsiva, tema escuro e detalhes em
 ## Recursos
 
 - Biblioteca de vídeos com busca e filtros por categoria.
+- Favoritos por clipe, filtro de favoritos e ordenação por data, nome ou tamanho.
 - Criação e gerenciamento de categorias.
 - Cadastro de clipes com nome, categoria e tags.
 - Reprodução de vídeos em tela cheia.
@@ -48,4 +49,4 @@ O banco IndexedDB utilizado é `clipvault-demo` (versão 1), e as categorias usa
 
 ## Versão
 
-1.0 — pacote reconstruído do ClipVault.
+1.1 — biblioteca aprimorada com favoritos e ordenação, preservando a base reconstruída.
