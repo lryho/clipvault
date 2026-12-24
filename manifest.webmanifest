@@ -1,0 +1,9 @@
+{
+  "name": "ClipVault",
+  "short_name": "ClipVault",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101014",
+  "theme_color": "#101014",
+  "description": "Sua biblioteca pessoal de clipes."
+}
