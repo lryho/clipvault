@@ -28,6 +28,21 @@
       <section id="grid" class="grid" aria-live="polite"><div class="empty"><div class="empty-icon">▣</div><h2>Sua biblioteca está vazia</h2><p>Adicione seu primeiro vídeo para começar.</p></div></section>
     </section>
 
+    <section id="vaultSearchPage" class="page" aria-labelledby="vaultSearchTitle" hidden>
+      <div class="page-heading vaultsearch-heading"><div class="eyebrow">PESQUISA INTELIGENTE</div><h1 id="vaultSearchTitle">Vault<span>Search</span></h1><p>Encontre vídeos em acervos externos e baixe arquivos disponibilizados legalmente.</p></div>
+      <section class="vaultsearch-panel">
+        <form id="vaultSearchForm" class="vaultsearch-form">
+          <label class="sr-only" for="vaultSearchQuery">Tema para pesquisar</label>
+          <input id="vaultSearchQuery" type="search" maxlength="160" placeholder="Ex.: Doki Doki Literature Club" autocomplete="off" required>
+          <button class="primary" id="vaultSearchSubmit" type="submit">Pesquisar</button>
+        </form>
+        <div class="vaultsearch-options"><label>Fonte <select id="vaultSearchSource"><option value="all">Todas as fontes</option><option value="commons">Wikimedia Commons</option><option value="archive">Internet Archive</option></select></label><span>Busca assistida por IA · Fontes públicas</span></div>
+        <p id="vaultSearchStatus" class="vaultsearch-status" role="status" aria-live="polite">Digite um tema para começar. A IA vai expandir a pesquisa e consultar os acervos conectados.</p>
+      </section>
+      <section id="vaultSearchResults" class="vaultsearch-results" aria-live="polite"></section>
+      <p class="vaultsearch-footnote">Os resultados pertencem às fontes originais. Downloads só são habilitados quando a fonte informa uma licença aberta compatível. Confira os termos da obra antes de reutilizá-la.</p>
+    </section>
+
     <section id="settingsPage" class="page" aria-labelledby="settingsTitle" hidden>
       <div class="page-heading"><div class="eyebrow">PERSONALIZE</div><h1 id="settingsTitle">Configurações</h1><p>Gerencie seu ClipVault e seus dados.</p></div>
       <section class="settings-card"><div><h2>Armazenamento</h2><p>Seus vídeos ficam salvos localmente neste navegador, neste dispositivo.</p></div><div class="setting-stat"><strong id="settingsClipCount">0</strong><span>clipes salvos</span></div></section>
@@ -39,6 +54,7 @@
 
   <nav class="bottom" aria-label="Navegação principal">
     <button type="button" class="nav-item selected" data-page="libraryPage"><span>▦</span>Biblioteca</button>
+    <button type="button" class="nav-item" data-page="vaultSearchPage"><span>⌕</span>VaultSearch</button>
     <button type="button" class="nav-item" data-page="settingsPage"><span>⚙</span>Configurações</button>
   </nav>
 
@@ -63,5 +79,6 @@
   <dialog id="accountDialog"><div class="dialog-head"><h2>ClipVault</h2><button class="ghost" type="button" onclick="document.getElementById('accountDialog').close()">✕</button></div><p>Esta versão salva seus clipes apenas neste navegador. Não existe login nem envio automático dos seus vídeos para a internet.</p><div class="dialog-actions"><button class="primary" type="button" onclick="document.getElementById('accountDialog').close()">Entendi</button></div></dialog>
 
   <script src="./app.js" defer></script>
+  <script src="./vaultsearch.js" defer></script>
 </body>
 </html>

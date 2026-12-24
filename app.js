@@ -164,12 +164,11 @@ function createLibraryControls(){
   });
 }
 function setFavorite(clip){
-  const previous=Boolean(clip.favorite);
-  clip.favorite=!previous;
+  clip.favorite=!clip.favorite;
   const tx=dbReq.result.transaction('clips','readwrite');
   tx.objectStore('clips').put(clip);
   tx.oncomplete=render;
-  tx.onerror=()=>{clip.favorite=previous;alert('Não foi possível atualizar o favorito. Tente novamente.');render()};
+  tx.onerror=()=>{clip.favorite=!clip.favorite;alert('Não foi possível atualizar o favorito. Tente novamente.');render()};
 }
 function sortClips(items){
   const sorted=items.slice();
@@ -337,61 +336,23 @@ createLibraryControls();
 refreshCategoryControls();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 
-// Navegação entre Biblioteca e Configurações.
-document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
-  document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('selected',item===button));
-  document.querySelectorAll('.page').forEach(page=>{
-    const active=page.id===button.dataset.page;
-    page.hidden=!active;
-    page.classList.toggle('active',active);
-  });
-  updateSettingsStats();
-}));
-function updateSettingsStats(){
-  const count=document.querySelector('#settingsClipCount');
-  if(count)count.textContent=String(clips.length);
-}
-const originalRender=render;
-render=function(){originalRender();updateSettingsStats()};
-
-// Backup exporta os vídeos como arquivos Base64 dentro de um JSON.
-$('#exportBackupBtn')?.addEventListener('click',async()=>{
-  const message=$('#backupMessage');
-  message.textContent='Preparando backup…';
-  try{
-    const encoded=[];
-    for(const clip of clips){
-      const dataUrl=await new Promise((resolve,reject)=>{
-        const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(clip.blob);
-      });
-      encoded.push({name:clip.name,category:clip.category,tags:clip.tags||[],type:clip.type,size:clip.size,added:clip.added,favorite:Boolean(clip.favorite),dataUrl});
-    }
-    const payload={format:'clipvault-backup',version:1,categories,clips:encoded};
-    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`clipvault-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
-    message.textContent=`Backup exportado com ${clips.length} clipe(s).`;
-  }catch(error){console.error(error);message.textContent='Não foi possível criar o backup.'}
-});
-$('#importBackupInput')?.addEventListener('change',async event=>{
-  const file=event.target.files?.[0];if(!file)return;
-  const message=$('#backupMessage');
-  try{
-    const data=JSON.parse(await file.text());
-    if(data.format!=='clipvault-backup'||!Array.isArray(data.clips)||!Array.isArray(data.categories))throw new Error('Formato inválido');
-    if(!confirm(`Importar ${data.clips.length} clipe(s)? Os clipes serão adicionados à biblioteca atual.`))return;
-    const importedCategories=data.categories.filter(name=>typeof name==='string'&&name.trim());
-    categories=[...new Set([...categories,...importedCategories])];saveCategories();refreshCategoryControls();
-    for(const item of data.clips){
-      if(typeof item.dataUrl!=='string'||!item.dataUrl.startsWith('data:'))continue;
-      const response=await fetch(item.dataUrl);const blob=await response.blob();
-      await new Promise((resolve,reject)=>{
-        const tx=dbReq.result.transaction('clips','readwrite');
-        tx.objectStore('clips').add({name:String(item.name||'Clipe importado'),category:String(item.category||'Sem categoria'),tags:Array.isArray(item.tags)?item.tags:[],type:item.type||blob.type,size:blob.size,blob,added:item.added||Date.now(),favorite:Boolean(item.favorite)});
-        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
-      });
-    }
-    const tx=dbReq.result.transaction('clips','readonly');
-    tx.objectStore('clips').getAll().onsuccess=e=>{clips=e.target.result;render();message.textContent='Backup importado com sucesso.'};
-  }catch(error){console.error(error);message.textContent='Arquivo inválido ou não foi possível importar o backup.'}
-  finally{event.target.value=''}
-});
+// Importação de resultados autorizados do VaultSearch para o mesmo IndexedDB da biblioteca.
+window.clipVaultImportRemote = async function(item, apiBase) {
+  if (!item || !item.downloadUrl || !apiBase) throw new Error('Este resultado não possui um download autorizado.');
+  const proxy = `${apiBase}/api/download?url=${encodeURIComponent(item.downloadUrl)}&name=${encodeURIComponent(item.title || 'video')}`;
+  const response = await fetch(proxy);
+  if (!response.ok) {
+    let message = 'Falha ao baixar o vídeo.';
+    try { message = (await response.json()).error || message; } catch {}
+    throw new Error(message);
+  }
+  const blob = await response.blob();
+  if (!blob.size) throw new Error('A fonte retornou um arquivo vazio.');
+  if (blob.size > 250 * 1024 * 1024) throw new Error('Arquivo acima do limite de 250 MB para importação pelo VaultSearch. Baixe diretamente na fonte.');
+  if (!blob.type.startsWith('video/') && !/\.(mp4|webm|ogv|mov|mkv)(\?|$)/i.test(item.downloadUrl)) {
+    throw new Error('A fonte não retornou um formato de vídeo reconhecido.');
+  }
+  const name = (item.title || 'VaultSearch video').replace(/[\\/:*?"<>|]/g, '_').slice(0, 90) + (item.extension ? `.${item.extension}` : '.mp4');
+  const category = Array.isArray(categories) && categories.includes('Outro') ? 'Outro' : (categories?.[0] || 'Sem categoria');
+  persist({ name, category, tags: ['VaultSearch', item.source || 'Fonte externa'], type: blob.type || 'video/mp4', size: blob.size, blob, added: Date.now(), sourceUrl: item.sourceUrl, license: item.license });
+};
