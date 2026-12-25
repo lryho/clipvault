@@ -1,0 +1,20 @@
+CLIPVAULT — BIBLIOTECA APRIMORADA
+
+Novidades:
+- Filtro rápido Todos / Favoritos.
+- Marcar e desmarcar clipes como favoritos.
+- Ordenar por data, nome ou tamanho.
+- Contagem de favoritos.
+- Mantém categorias, busca, miniaturas e reprodução em tela cheia.
+
+ATUALIZAÇÃO SEGURA:
+1. Faça backup do repositório.
+2. No GitHub, substitua SOMENTE app.js, styles.css e sw.js na raiz.
+3. NÃO substitua nem apague index.html, manifest.webmanifest ou outros arquivos.
+4. Faça Commit changes e aguarde a publicação.
+5. Atualize o site. Se necessário, feche e abra o navegador para atualizar o cache.
+
+DADOS:
+O banco `clipvault-demo` (IndexedDB versão 1), a object store `clips` e a chave `clipvault-categories` foram mantidos. Os favoritos são gravados no próprio registro do clipe.
+
+IMPORTANTE: não limpe os dados do site nem apague o IndexedDB. Os vídeos ficam armazenados localmente no navegador. Faça backups regularmente.
