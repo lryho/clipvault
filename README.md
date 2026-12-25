@@ -1,39 +1,51 @@
-# ClipVault — Biblioteca aprimorada
+# ClipVault
 
-Atualização incremental baseada na versão **Vídeo em Tela Cheia**. Esta atualização não substitui a estrutura HTML do projeto e não cria um banco de dados novo.
+Biblioteca pessoal de clipes com interface responsiva, tema escuro e detalhes em vinho.
 
-## Novidades desta versão
+## Recursos
 
-- Filtro rápido para mostrar todos os clipes ou somente os favoritos.
-- Botão para marcar/desmarcar cada clipe como favorito.
-- Ordenação por mais recentes, mais antigos, nome (A–Z) e tamanho.
-- Contagem de favoritos na biblioteca.
-- Mantém as miniaturas automáticas e a reprodução em visualizador central da versão-base.
-- Mantém as categorias personalizadas, busca, download e exclusão.
+- Biblioteca de vídeos com busca e filtros por categoria.
+- Criação e gerenciamento de categorias.
+- Cadastro de clipes com nome, categoria e tags.
+- Reprodução de vídeos em tela cheia.
+- Download e exclusão de clipes.
+- Exportação e importação de backup da biblioteca.
+- Navegação entre Biblioteca e Configurações.
+- Cache offline básico por meio de Service Worker e configuração de instalação como aplicativo.
 
-## Como atualizar com segurança
+## Arquivos
 
-1. Faça backup do repositório atual no GitHub.
-2. Na raiz do repositório, substitua **somente** `app.js`, `styles.css` e `sw.js` pelos arquivos deste pacote.
-3. Não substitua nem apague `index.html`, `manifest.webmanifest` ou outros arquivos existentes.
+- `index.html` — estrutura das páginas e diálogos.
+- `styles.css` — estilos e layout responsivo.
+- `app.js` — funcionalidades da biblioteca e armazenamento.
+- `sw.js` — cache e suporte offline.
+- `manifest.webmanifest` — metadados para instalação como aplicativo.
+- `INSTRUCOES.txt` — instruções adicionais de instalação e compatibilidade.
+
+## Como executar
+
+O projeto é um site estático. Para publicar:
+
+1. Faça uma cópia de segurança do repositório atual.
+2. Envie os arquivos desta pasta para a **raiz** do repositório, mantendo os nomes e a estrutura.
+3. Configure a hospedagem para servir `index.html` como página inicial.
 4. Faça o commit e aguarde a publicação.
-5. Abra o site e atualize a página. Se a versão antiga continuar aparecendo, feche e abra novamente o navegador para atualizar o cache do aplicativo.
+5. Abra o endereço publicado em um navegador compatível.
 
-## Compatibilidade e armazenamento
+Para testar localmente, use um servidor HTTP estático (por exemplo, a extensão Live Server do VS Code). Alguns recursos, como Service Worker, exigem HTTPS ou `localhost`.
 
-- O banco IndexedDB continua sendo `clipvault-demo`, versão 1.
-- A object store continua sendo `clips`.
-- As categorias continuam na chave `clipvault-categories` do `localStorage`.
-- O favorito é salvo como uma propriedade (`favorite`) no próprio registro do clipe. Não há migração destrutiva nem exclusão de vídeos.
-- Os vídeos continuam armazenados localmente no navegador e não são enviados para um servidor.
+## Armazenamento e privacidade
 
-## Importante
+Os vídeos e as categorias são armazenados localmente no navegador/dispositivo. Esta versão não possui login, sincronização em nuvem ou compartilhamento automático entre aparelhos. Se os dados do navegador forem apagados, os vídeos locais podem ser perdidos. Exporte backups regularmente e guarde-os em outro local.
 
-Não limpe os dados do site, não apague o IndexedDB e não desinstale o aplicativo durante a atualização. Isso pode remover os vídeos armazenados localmente. Faça e guarde backups regularmente.
+O banco IndexedDB utilizado é `clipvault-demo` (versão 1), e as categorias usam a chave `clipvault-categories` no `localStorage`. Esses identificadores foram mantidos para favorecer a compatibilidade com dados existentes desta versão.
 
-## Testes realizados
+## Limitações conhecidas
 
-- Verificação de sintaxe JavaScript com `node --check`.
-- Verificação estática dos seletores e IDs esperados na estrutura HTML já utilizada pelo ClipVault.
+- A biblioteca não sincroniza entre dispositivos ou navegadores.
+- O espaço disponível depende dos limites de armazenamento do navegador e do dispositivo.
+- A publicação e a reprodução com arquivos reais devem ser testadas no ambiente de hospedagem de destino.
 
-A publicação no GitHub Pages e a reprodução de arquivos reais precisam ser confirmadas no dispositivo e navegador em que o ClipVault é usado.
+## Versão
+
+1.0 — pacote reconstruído do ClipVault.

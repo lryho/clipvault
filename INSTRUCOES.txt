@@ -1,20 +1,27 @@
-CLIPVAULT — BIBLIOTECA APRIMORADA
+CLIPVAULT — PACOTE COMPLETO (BASE VÍDEO EM TELA CHEIA)
 
-Novidades:
-- Filtro rápido Todos / Favoritos.
-- Marcar e desmarcar clipes como favoritos.
-- Ordenar por data, nome ou tamanho.
-- Contagem de favoritos.
-- Mantém categorias, busca, miniaturas e reprodução em tela cheia.
+Arquivos incluídos:
+- index.html: página principal e estrutura das abas Biblioteca/Configurações.
+- app.js: biblioteca, importação de vídeos, categorias, busca, reprodução em tela cheia, download, exclusão e backup.
+- styles.css: interface responsiva preta com detalhes em vinho.
+- sw.js: cache/offline e atualização dos arquivos do site.
+- manifest.webmanifest: configuração instalável do app.
 
-ATUALIZAÇÃO SEGURA:
-1. Faça backup do repositório.
-2. No GitHub, substitua SOMENTE app.js, styles.css e sw.js na raiz.
-3. NÃO substitua nem apague index.html, manifest.webmanifest ou outros arquivos.
-4. Faça Commit changes e aguarde a publicação.
-5. Atualize o site. Se necessário, feche e abra o navegador para atualizar o cache.
+INSTALAÇÃO
+1. Faça backup do repositório atual.
+2. Envie/substitua estes cinco arquivos na raiz do repositório (não dentro de uma subpasta).
+3. Faça Commit changes e aguarde a publicação.
+4. Abra o site e atualize. Se a versão antiga continuar aparecendo, feche as abas do site e limpe somente o cache do site/service worker; NÃO limpe os dados do site nem o armazenamento do navegador.
 
-DADOS:
-O banco `clipvault-demo` (IndexedDB versão 1), a object store `clips` e a chave `clipvault-categories` foram mantidos. Os favoritos são gravados no próprio registro do clipe.
+DADOS E COMPATIBILIDADE
+- O banco IndexedDB continua com o nome `clipvault-demo`, versão 1, para manter compatibilidade com os clipes já salvos nesse navegador.
+- As categorias continuam em localStorage com a chave `clipvault-categories`.
+- Os vídeos ficam no dispositivo/navegador; esta versão não sincroniza entre aparelhos.
+- Faça backups pela aba Configurações. O backup pode ficar muito grande porque inclui os próprios vídeos.
 
-IMPORTANTE: não limpe os dados do site nem apague o IndexedDB. Os vídeos ficam armazenados localmente no navegador. Faça backups regularmente.
+VALIDAÇÃO REALIZADA
+- Conferência de que todos os seletores de elementos usados pelo JavaScript existem no index.html.
+- Verificação sintática do JavaScript com Node.js.
+- Verificação de que os cinco arquivos estão presentes no pacote.
+
+Observação: não foi possível testar a publicação no seu GitHub/site nem testar reprodução com vídeos reais nesta máquina.

@@ -3,7 +3,6 @@ const grid=$('#grid'), input=$('#fileInput'), dialog=$('#clipDialog');
 const categoriesDialog=$('#categoriesDialog');
 const DEFAULT_CATEGORIES=['Anime','Séries','Filmes','Outro'];
 let categories=loadCategories(), clips=[], pendingFile=null, activeFilter='all';
-let libraryView='all', librarySort='newest';
 const thumbnailJobs=new Set();
 const previewUrls=new Set();
 const dbReq=indexedDB.open('clipvault-demo',1);
@@ -129,55 +128,6 @@ function closeClipViewer(){
   document.body.classList.remove('viewer-open');
 }
 
-function createLibraryControls(){
-  if(document.querySelector('#libraryTools')) return;
-  const categoryBar=document.querySelector('.category-bar');
-  if(!categoryBar) return;
-  const tools=document.createElement('section');
-  tools.id='libraryTools';
-  tools.className='library-tools';
-  tools.setAttribute('aria-label','Ferramentas da biblioteca');
-  tools.innerHTML=`
-    <div class="library-view-switch" role="group" aria-label="Exibir clipes">
-      <button type="button" class="library-view active" data-library-view="all">Todos</button>
-      <button type="button" class="library-view" data-library-view="favorites">★ Favoritos</button>
-    </div>
-    <label class="sort-control">Ordenar por
-      <select id="librarySort" aria-label="Ordenar clipes">
-        <option value="newest">Mais recentes</option>
-        <option value="oldest">Mais antigos</option>
-        <option value="name">Nome (A–Z)</option>
-        <option value="size">Maior tamanho</option>
-      </select>
-    </label>`;
-  categoryBar.insertAdjacentElement('afterend',tools);
-  tools.querySelectorAll('[data-library-view]').forEach(button=>{
-    button.addEventListener('click',()=>{
-      libraryView=button.dataset.libraryView;
-      tools.querySelectorAll('[data-library-view]').forEach(item=>item.classList.toggle('active',item===button));
-      render();
-    });
-  });
-  tools.querySelector('#librarySort').addEventListener('change',event=>{
-    librarySort=event.target.value;
-    render();
-  });
-}
-function setFavorite(clip){
-  clip.favorite=!clip.favorite;
-  const tx=dbReq.result.transaction('clips','readwrite');
-  tx.objectStore('clips').put(clip);
-  tx.oncomplete=render;
-  tx.onerror=()=>{clip.favorite=!clip.favorite;alert('Não foi possível atualizar o favorito. Tente novamente.');render()};
-}
-function sortClips(items){
-  const sorted=items.slice();
-  if(librarySort==='oldest') sorted.sort((a,b)=>(a.added||0)-(b.added||0));
-  else if(librarySort==='name') sorted.sort((a,b)=>(a.name||'').localeCompare(b.name||'', 'pt-BR',{sensitivity:'base'}));
-  else if(librarySort==='size') sorted.sort((a,b)=>(b.size||0)-(a.size||0));
-  else sorted.sort((a,b)=>(b.added||0)-(a.added||0));
-  return sorted;
-}
 function refreshCategoryControls(){
   const filters=$('#filters'), select=$('#clipCategory');
   filters.innerHTML='';
@@ -265,10 +215,8 @@ $('#search').oninput=render;
 function render(){
   if(!grid)return;
   const q=$('#search').value.toLowerCase();
-  const filtered=clips.filter(c=>(activeFilter==='all'||c.category===activeFilter)&&(libraryView!=='favorites'||Boolean(c.favorite))&&(`${c.name} ${c.category} ${(c.tags||[]).join(' ')}`).toLowerCase().includes(q));
-  const list=sortClips(filtered);
-  const favoriteCount=clips.filter(c=>c.favorite).length;
-  $('#count').textContent=`${list.length} clipe(s)${libraryView==='favorites'?' favoritos':''} · ${favoriteCount} favorito(s) no total`;
+  const list=clips.filter(c=>(activeFilter==='all'||c.category===activeFilter)&&(`${c.name} ${c.category} ${(c.tags||[]).join(' ')}`).toLowerCase().includes(q));
+  $('#count').textContent=`${list.length} clipe(s)`;
   clearPreviewUrls();
   grid.innerHTML='';
   if(!list.length){
@@ -314,17 +262,11 @@ function render(){
     (c.tags||[]).forEach(t=>{const s=document.createElement('span');s.className='tag';s.textContent=t;tags.append(s)});
     const actions=document.createElement('div');
     actions.className='card-actions';
-    const favorite=document.createElement('button');
-    favorite.type='button';
-    favorite.className=`ghost favorite-button${c.favorite?' is-favorite':''}`;
-    favorite.textContent=c.favorite?'★ Favorito':'☆ Favoritar';
-    favorite.setAttribute('aria-pressed',String(Boolean(c.favorite)));
-    favorite.onclick=()=>setFavorite(c);
     const dl=document.createElement('button');
     dl.className='primary';dl.textContent='Baixar';dl.onclick=()=>download(c);
     const del=document.createElement('button');
     del.className='ghost';del.textContent='Excluir';del.onclick=()=>remove(c.id);
-    actions.append(favorite,dl,del);
+    actions.append(dl,del);
     body.append(h,meta,tags,actions);
     el.append(thumb,body);
     grid.append(el);
@@ -332,6 +274,64 @@ function render(){
 }
 function download(c){const url=URL.createObjectURL(c.blob);const a=document.createElement('a');a.href=url;a.download=c.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function remove(id){const tx=dbReq.result.transaction('clips','readwrite');tx.objectStore('clips').delete(id);tx.oncomplete=()=>{clips=clips.filter(c=>c.id!==id);render()}}
-createLibraryControls();
 refreshCategoryControls();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// Navegação entre Biblioteca e Configurações.
+document.querySelectorAll('.nav-item').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-item').forEach(item=>item.classList.toggle('selected',item===button));
+  document.querySelectorAll('.page').forEach(page=>{
+    const active=page.id===button.dataset.page;
+    page.hidden=!active;
+    page.classList.toggle('active',active);
+  });
+  updateSettingsStats();
+}));
+function updateSettingsStats(){
+  const count=document.querySelector('#settingsClipCount');
+  if(count)count.textContent=String(clips.length);
+}
+const originalRender=render;
+render=function(){originalRender();updateSettingsStats()};
+
+// Backup exporta os vídeos como arquivos Base64 dentro de um JSON.
+$('#exportBackupBtn')?.addEventListener('click',async()=>{
+  const message=$('#backupMessage');
+  message.textContent='Preparando backup…';
+  try{
+    const encoded=[];
+    for(const clip of clips){
+      const dataUrl=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(clip.blob);
+      });
+      encoded.push({name:clip.name,category:clip.category,tags:clip.tags||[],type:clip.type,size:clip.size,added:clip.added,dataUrl});
+    }
+    const payload={format:'clipvault-backup',version:1,categories,clips:encoded};
+    const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`clipvault-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    message.textContent=`Backup exportado com ${clips.length} clipe(s).`;
+  }catch(error){console.error(error);message.textContent='Não foi possível criar o backup.'}
+});
+$('#importBackupInput')?.addEventListener('change',async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  const message=$('#backupMessage');
+  try{
+    const data=JSON.parse(await file.text());
+    if(data.format!=='clipvault-backup'||!Array.isArray(data.clips)||!Array.isArray(data.categories))throw new Error('Formato inválido');
+    if(!confirm(`Importar ${data.clips.length} clipe(s)? Os clipes serão adicionados à biblioteca atual.`))return;
+    const importedCategories=data.categories.filter(name=>typeof name==='string'&&name.trim());
+    categories=[...new Set([...categories,...importedCategories])];saveCategories();refreshCategoryControls();
+    for(const item of data.clips){
+      if(typeof item.dataUrl!=='string'||!item.dataUrl.startsWith('data:'))continue;
+      const response=await fetch(item.dataUrl);const blob=await response.blob();
+      await new Promise((resolve,reject)=>{
+        const tx=dbReq.result.transaction('clips','readwrite');
+        tx.objectStore('clips').add({name:String(item.name||'Clipe importado'),category:String(item.category||'Sem categoria'),tags:Array.isArray(item.tags)?item.tags:[],type:item.type||blob.type,size:blob.size,blob,added:item.added||Date.now()});
+        tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+      });
+    }
+    const tx=dbReq.result.transaction('clips','readonly');
+    tx.objectStore('clips').getAll().onsuccess=e=>{clips=e.target.result;render();message.textContent='Backup importado com sucesso.'};
+  }catch(error){console.error(error);message.textContent='Arquivo inválido ou não foi possível importar o backup.'}
+  finally{event.target.value=''}
+});
